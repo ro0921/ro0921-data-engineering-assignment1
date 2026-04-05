@@ -1,0 +1,32 @@
+services:
+
+  postgres:
+    image: postgres:13
+    container_name: postgres_db
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin
+      POSTGRES_DB: employee_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  spark:
+    image: apache/spark:3.4.1
+    container_name: spark_container
+    tty: true
+    stdin_open: true
+    depends_on:
+      - postgres
+    environment:
+      SPARK_HOME: /opt/spark
+      PATH: /opt/spark/bin:/opt/java/openjdk/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+    command: ["tail", "-f", "/dev/null"]
+    volumes:
+      - ./data:/app/data
+      - ./scripts:/app/scripts
+      - ./spark/postgresql-42.7.10.jar:/app/jars/postgresql-42.7.10.jar:ro
+
+volumes:
+  postgres_data:
